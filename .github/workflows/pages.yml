@@ -1,0 +1,22 @@
+name: Web app (PWA)
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
+          f=$(find . -path '*src/main/assets/index.html' | head -1)
+          cp -r "$(dirname "$f")" "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+      - uses: actions/deploy-pages@v4
